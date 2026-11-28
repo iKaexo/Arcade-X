@@ -1,2 +1,0 @@
-# Arcade-X
-Discord arcade
