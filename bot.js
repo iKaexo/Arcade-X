@@ -1,19 +1,19 @@
-﻿import { Client, GatewayIntentBits, Events } from 'discord.js';
-import fs from 'node:fs/promises';
-import path from 'node:path';
+﻿import { Client, GatewayIntentBits, Events } from "discord.js";
+import fs from "node:fs/promises";
+import path from "node:path";
 import { pathToFileURL } from "node:url";
-import * as Database from './database/database.js';
+import * as Database from "./database/database.js";
 
-import * as gdbridge from './modules/gdbridge.js';
+import * as gdbridge from "./modules/gdbridge.js";
 
 //Response modules
 
-import * as CountCoins from './commands/responses/count-coins.js';
-import * as InsertGame from './commands/responses/insert-game.js';
+import * as CountCoins from "./commands/responses/count-coins.js";
+import * as InsertGame from "./commands/responses/insert-game.js";
 
 //Constants
 
-const appID = '1573814793037553788';
+const appID = "1573814793037553788";
 
 const vcTMP = new Set();
 const vcOWN = new Set();
@@ -29,14 +29,14 @@ export const client = new Client({
     ],
 });
 
-Database.createDB()
+Database.createDB();
 
 //Register commands
 
-var files = await getFiles('./commands/registerers/');
+var files = await getFiles("./commands/registerers/");
 
 for (var command of files) {
-    var commandPath = path.join('./commands/registerers', command);
+    var commandPath = path.join("./commands/registerers", command);
     const commandUrl = pathToFileURL(commandPath).href;
     var commandModule = await import(commandUrl);
     if (commandModule.register) {
@@ -44,22 +44,21 @@ for (var command of files) {
     }
 }
 
-
 //Login
 
-client.login('MTU3MzgxNDc5MzAzNzU1Mzc4OA.G8Il9i.CcjNANIoKJGNYyaP1BJUxt9Hv-yLALSoVflyiE');
+client.login(process.env.TOKEN);
 
 //Client functions
 
 client.once(Events.ClientReady, (readyClient) => {
-
     console.log(`Logged in as ${readyClient.user.tag}`);
 });
 
 client.on(Events.InteractionCreate, async (interaction) => {
     if (!interaction.isChatInputCommand()) return;
 
-    const displayName = interaction.user.globalName ?? interaction.user.username;
+    const displayName =
+        interaction.user.globalName ?? interaction.user.username;
 
     Database.updateDBUser(interaction.user.displayName, interaction.user.id);
 
@@ -67,12 +66,12 @@ client.on(Events.InteractionCreate, async (interaction) => {
 
     const { commandName } = interaction;
     switch (commandName) {
-        case 'count-coins':
+        case "count-coins":
             await CountCoins.response(interaction, []);
-            return 0
-        case 'insert-game':
+            return 0;
+        case "insert-game":
             await InsertGame.response(interaction, [vcOWN, vcTMP]);
-            return 0
+            return 0;
     }
 });
 
@@ -81,14 +80,14 @@ async function getFiles(dirPath) {
         var entries = await fs.readdir(dirPath, { withFileTypes: true });
 
         var files = entries
-            .filter(entry => entry.isFile())
-            .map(entry => entry.name);
+            .filter((entry) => entry.isFile())
+            .map((entry) => entry.name);
 
         console.log(files);
 
         return files;
     } catch (err) {
-        console.error('Error reading directory:', err);
+        console.error("Error reading directory:", err);
     }
 }
 
@@ -103,7 +102,7 @@ client.on(Events.VoiceStateUpdate, async (oldState, newState) => {
         gdbridge.vcFUN.delete(leftChannel.id);
         vcOWN.delete(userId);
 
-        await leftChannel.delete('User went away.').catch(console.error);
+        await leftChannel.delete("User went away.").catch(console.error);
     }
 });
 
@@ -111,11 +110,11 @@ client.on(Events.PresenceUpdate, async (oldPresence, newPresence) => {
     if (!newPresence || !newPresence.user || newPresence.user.bot) return;
 
     const entered = newPresence.activities.some(
-        (activity) => activity.id === appID
+        (activity) => activity.id === appID,
     );
 
     const already = oldPresence?.activities.some(
-        (activity) => activity.id === appID
+        (activity) => activity.id === appID,
     );
 
     if (entered && !already) {
@@ -126,7 +125,7 @@ client.on(Events.PresenceUpdate, async (oldPresence, newPresence) => {
             gdbridge.parameters({
                 userId: activity.user.id,
                 channelId: activity.channel.id,
-                parametros: { id: activity.user.id }
+                parametros: { id: activity.user.id },
             });
         }
     }
