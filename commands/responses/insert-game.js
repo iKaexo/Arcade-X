@@ -1,5 +1,5 @@
 ﻿import * as ArcadeXRoom from "../../modules/privateVC.js";
-import { MessageFlags } from "discord.js";
+import { MessageFlags, ActionRowBuilder, ButtonBuilder } from "discord.js";
 
 export async function response(interaction, args) {
     // 0 == vcTmpOwners
