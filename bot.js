@@ -136,7 +136,6 @@ app.use(express.json());
 
 app.get(["/parameters", "/api/parameters"], (req, res) => {
     const action = req.query.action;
-    console.log(`${action}`);
     switch (action) {
         case "get_code":
             const channelID = req.query.channel_id;
@@ -144,15 +143,17 @@ app.get(["/parameters", "/api/parameters"], (req, res) => {
             if (data) {
                 return res.json(data);
             }
-            return res.status(1).json({ error: "Failed." });
+            return res.status(404).json({ error: "Failed." });
         case "remove_coins":
             const userID = req.query.userID;
             try {
                 const success = Database.removeCoin(userID, quantity);
-                res.json({ success: success });
+                return res.json({ success: success });
             } catch (err) {
-                res.status(1).json({ error: "Failed" });
+                return res.status(404).json({ error: "Failed" });
             }
+        default:
+            return res.status(404).json({ error: `${action} Not found` });
     }
 });
 
