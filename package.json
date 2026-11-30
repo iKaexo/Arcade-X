@@ -10,6 +10,9 @@
     "sqlite": "^5.1.1",
     "sqlite3": "^6.0.1"
   },
+  "scripts": {
+    "start": "node bot.js"
+  }
   "devDependencies": {
     "@types/express": "^5.0.6"
   }
