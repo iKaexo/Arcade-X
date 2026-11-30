@@ -1,5 +1,4 @@
 import express from "express";
-import { signalis } from "./signalis.js";
 import * as Database from "../database/database.js";
 
 export const app = express();
@@ -13,6 +12,7 @@ app.get(["/parameters", "/api/parameters"], (req, res) => {
         case "get_code":
             const channelID = req.query.channel_id;
             const data = vcFUN.get(channelID);
+            console.log(`${data} ${vcFUN}`);
             if (data) {
                 return res.json(data);
             }
@@ -36,5 +36,3 @@ const PORT = process.env.PORT || 3000;
 export const server = app.listen(PORT, "0.0.0.0", () => {
     console.log(`Express server ready on port ${PORT}`);
 });
-
-signalis(server);
