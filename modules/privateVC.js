@@ -58,7 +58,7 @@ export async function createArcadeXRoom(
         vcFUN.set(String(voiceChannel.id), {
             ownerID: String(newPresence.user.id),
             channelID: String(voiceChannel.id),
-            ID: [String(newPresence.user.id), '', '', ''],
+            ID: [String(user.id), '', '', ''],
             gamecode: gameCode,
         });
 
