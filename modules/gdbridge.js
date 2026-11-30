@@ -16,7 +16,7 @@ app.get(["/parameters", "/api/parameters"], (req, res) => {
             if (data) {
                 return res.json(data);
             }
-            return res.status(404).json({ error: "data not found." });
+            return res.status(500).json({ error: "Failed." });
         case "remove_coins":
             const userID = req.query.userID;
             try {

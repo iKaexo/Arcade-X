@@ -1,9 +1,9 @@
-﻿import { PermissionFlagsBits, ChannelType, InviteTargetType } from 'discord.js';
-import { client } from '../bot.js';
-import * as Bridge from './gdbridge.js';;
+﻿import { PermissionFlagsBits, ChannelType, InviteTargetType } from "discord.js";
+import { client } from "../bot.js";
+import * as Bridge from "./gdbridge.js";
 
 export async function createActivityInvite(voiceChannel) {
-    const activityApplicationId = '1573814793037553788';
+    const activityApplicationId = "1573814793037553788";
 
     const invite = await voiceChannel.createInvite({
         targetType: InviteTargetType.EmbeddedApplication,
@@ -15,7 +15,14 @@ export async function createActivityInvite(voiceChannel) {
     return `${invite.url}`;
 }
 
-export async function createArcadeXRoom(guild, allowedUserIds, user, vcOWN, vcTMP, gameCode) {
+export async function createArcadeXRoom(
+    guild,
+    allowedUserIds,
+    user,
+    vcOWN,
+    vcTMP,
+    gameCode,
+) {
     const userOverwrites = allowedUserIds.map((userId) => ({
         id: userId,
         allow: [
@@ -30,11 +37,17 @@ export async function createArcadeXRoom(guild, allowedUserIds, user, vcOWN, vcTM
         const voiceChannel = await guild.channels.create({
             name: `${userGlobalName}'s-AX-Room-👾`,
             type: ChannelType.GuildVoice,
-            parent: guild.id === '1531875457811615884' ? '1574686436077211729' : null,
+            parent:
+                guild.id === "1531875457811615884"
+                    ? "1574686436077211729"
+                    : null,
             permissionOverwrites: [
                 {
                     id: guild.id,
-                    deny: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect],
+                    deny: [
+                        PermissionFlagsBits.ViewChannel,
+                        PermissionFlagsBits.Connect,
+                    ],
                 },
                 ...userOverwrites,
             ],
@@ -42,10 +55,13 @@ export async function createArcadeXRoom(guild, allowedUserIds, user, vcOWN, vcTM
 
         vcTMP.add(voiceChannel.id);
         vcOWN.add(user.id);
-        await Bridge.parameters({userID: user.id, channelID: voiceChannel.id, parameters: { gamecode: gameCode, owner: user.id, id: user.id }});
+        Bridge.parameters({
+            channelID: voiceChannel.id,
+            parameters: { gamecode: gameCode, owner: user.id, id: user.id },
+        });
 
         setTimeout(async () => {
-            const channel = await client.channels.cache.get(voiceChannel.id);
+            const channel = client.channels.cache.get(voiceChannel.id);
             if (!channel) return;
 
             const userVoiceState = guild.voiceStates.cache.get(user.id);
@@ -54,12 +70,12 @@ export async function createArcadeXRoom(guild, allowedUserIds, user, vcOWN, vcTM
                 vcTMP.delete(channel.id);
                 vcOWN.delete(user.id);
                 Bridge.vcFUN.delete(channel.id);
-                await channel.delete('User did not join.').catch(console.error);
+                await channel.delete("User did not join.").catch(console.error);
             }
         }, 15_000);
 
         return voiceChannel;
     } catch (error) {
-        console.error('Error creating private voice channel:', error);
+        console.error("Error creating private voice channel:", error);
     }
 }
