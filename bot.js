@@ -164,8 +164,8 @@ app.get(["/parameters", "/api/parameters"], (req, res) => {
     }
 });
 
-app.post("/token","/api/token", async (req, res) => {
-    try {
+app.post(["/token", "/api/token"], async (req, res) => {
+    try { 
         const { code } = req.body;
         if (!code) {
             return res.status(400).json({ error: "Falta el code" });
