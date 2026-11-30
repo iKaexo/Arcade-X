@@ -164,7 +164,7 @@ app.get(["/parameters", "/api/parameters"], (req, res) => {
     }
 });
 
-app.post("/api/token", async (req, res) => {
+app.post("/token","/api/token", async (req, res) => {
     try {
         const { code } = req.body;
         if (!code) {
