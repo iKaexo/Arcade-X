@@ -144,14 +144,14 @@ app.get(["/parameters", "/api/parameters"], (req, res) => {
             if (data) {
                 return res.json(data);
             }
-            return res.status(500).json({ error: "Failed." });
+            return res.status(1).json({ error: "Failed." });
         case "remove_coins":
             const userID = req.query.userID;
             try {
                 const success = Database.removeCoin(userID, quantity);
                 res.json({ success: success });
             } catch (err) {
-                res.status(500).json({ error: "Failed" });
+                res.status(1).json({ error: "Failed" });
             }
     }
 });
