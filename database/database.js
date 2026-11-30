@@ -1,8 +1,8 @@
-import sqlite3 from 'sqlite3';
-import { open } from 'sqlite';
+import sqlite3 from "sqlite3";
+import { open } from "sqlite";
 
 const DB = await open({
-    filename: './database/database.db',
+    filename: "./database/database.db",
     driver: sqlite3.Database,
 });
 
@@ -20,7 +20,6 @@ export async function createDB() {
     `);
 }
 export async function updateDBUser(name, ID) {
-
     console.log(`Updating user: ${name} with ID: ${ID}`);
 
     await DB.run(
@@ -30,20 +29,24 @@ export async function updateDBUser(name, ID) {
         ON CONFLICT(discord_id) DO UPDATE SET name = excluded.name
         WHERE users.name IS NOT excluded.name;
     `,
-        [name, ID]
+        [name, ID],
     );
 }
 export async function getDBValue(ID, value) {
-    var get = DB.get(`SELECT ${value} FROM users WHERE discord_id = ?`, [ID], (err, get) => {
-        if (err) {
-            return console.error(err.message);
-        }
-    });
+    var get = DB.get(
+        `SELECT ${value} FROM users WHERE discord_id = ?`,
+        [ID],
+        (err, get) => {
+            if (err) {
+                return console.error(err.message);
+            }
+        },
+    );
     return get;
 }
 
 export async function removeCoin(ID, quantity) {
-    var currentCoins = await getDBValue(ID, 'coins');
+    var currentCoins = await getDBValue(ID, "coins");
     if (!currentCoins) {
         console.error(`User with ID ${ID} not found.`);
         return false;
@@ -52,11 +55,15 @@ export async function removeCoin(ID, quantity) {
         console.error(`User with ID ${ID} does not have enough coins.`);
         return false;
     } else {
-        await DB.run(`UPDATE users SET coins = coins - ? WHERE discord_id = ?`, [quantity, ID], (err) => {
-            if (err) {
-                return console.error(err.message);
-            }
-        });
+        await DB.run(
+            `UPDATE users SET coins = coins - ? WHERE discord_id = ?`,
+            [quantity, ID],
+            (err) => {
+                if (err) {
+                    return console.error(err.message);
+                }
+            },
+        );
         return true;
     }
 }
