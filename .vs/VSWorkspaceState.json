@@ -2,9 +2,8 @@
   "ExpandedNodes": [
     "",
     "\\commands",
-    "\\commands\\responses",
-    "\\database"
+    "\\commands\\responses"
   ],
-  "SelectedNode": "\\bot.js",
+  "SelectedNode": "\\commands\\responses\\insert-game.js",
   "PreviewInSolutionExplorer": false
 }

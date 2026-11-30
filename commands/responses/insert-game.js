@@ -38,7 +38,7 @@ export async function response(interaction, args) {
                 args[2],
                 gameCode,
             );
-            const inviteUrl = ArcadeXRoom.createActivityInvite(voiceChannel)
+            const inviteUrl = await ArcadeXRoom.createActivityInvite(voiceChannel);
             let messageContent = `Game: ${gameName}\n`;
             messageContent += `\nHost: <@${interaction.user.id}>`;
             if (guestA) messageContent += `\nGuest: <@${guestA.id}>`;
