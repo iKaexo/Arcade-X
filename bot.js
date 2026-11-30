@@ -164,8 +164,6 @@ app.get(["/parameters", "/api/parameters"], (req, res) => {
     }
 });
 
-app.use(express.json());
-
 app.post("/api/token", async (req, res) => {
     try {
         const { code } = req.body;
@@ -179,7 +177,7 @@ app.post("/api/token", async (req, res) => {
                 "Content-Type": "application/x-www-form-urlencoded",
             },
             body: new URLSearchParams({
-                client_id: "1573814793037553788",
+                client_id: appID,
                 client_secret: process.env.TOKEN,
                 grant_type: "authorization_code",
                 code: code,
