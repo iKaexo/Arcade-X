@@ -180,7 +180,7 @@ app.post("/api/token", async (req, res) => {
             },
             body: new URLSearchParams({
                 client_id: appID,
-                client_secret: process.env.DISCORD_CLIENT_SECRET,
+                client_secret: process.env.TOKEN,
                 grant_type: "authorization_code",
                 code: code,
                 redirect_uri: "https://discordsays.com",
