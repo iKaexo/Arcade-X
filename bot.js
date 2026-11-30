@@ -4,15 +4,12 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import * as Database from "./database/database.js";
 
-import * as gdbridge from "./modules/gdbridge.js";
-
 //Response modules
 
 import * as CountCoins from "./commands/responses/count-coins.js";
 import * as InsertGame from "./commands/responses/insert-game.js";
 
 import express from "express";
-import * as Database from "../database/database.js";
 
 //Constants
 
@@ -21,7 +18,7 @@ const appID = "1573814793037553788";
 
 const vcTMP = new Set();
 const vcOWN = new Set();
-export const vcFUN = new Map();
+const vcFUN = new Map();
 
 //Init values
 
@@ -75,7 +72,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
             await CountCoins.response(interaction, []);
             return 0;
         case "insert-game":
-            await InsertGame.response(interaction, [vcOWN, vcTMP]);
+            await InsertGame.response(interaction, [vcOWN, vcTMP, vcFUN]);
             return 0;
     }
 });
@@ -104,7 +101,7 @@ client.on(Events.VoiceStateUpdate, async (oldState, newState) => {
 
     if (leftChannel && vcTMP.has(leftChannel.id) && vcOWN.has(userId)) {
         vcTMP.delete(leftChannel.id);
-        gdbridge.vcFUN.delete(leftChannel.id);
+        vcFUN.delete(leftChannel.id);
         vcOWN.delete(userId);
 
         await leftChannel.delete("User went away.").catch(console.error);
@@ -127,7 +124,7 @@ client.on(Events.PresenceUpdate, async (oldPresence, newPresence) => {
         if (!channel) return;
 
         if (activity && !bounce) {
-            gdbridge.parameters({
+            vcFUN.set({
                 userId: activity.user.id,
                 channelId: activity.channel.id,
                 parametros: { id: activity.user.id },

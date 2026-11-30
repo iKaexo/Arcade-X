@@ -55,7 +55,8 @@ export async function createArcadeXRoom(
 
         vcTMP.add(voiceChannel.id);
         vcOWN.add(user.id);
-        Bridge.parameters({
+        vcFUN.set({
+            userId: user.id,
             channelID: voiceChannel.id,
             parameters: { gamecode: gameCode, owner: user.id, id: user.id },
         });

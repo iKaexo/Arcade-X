@@ -47,7 +47,6 @@ export async function response(interaction, args) {
             if (guestC) messageContent += `\nGuest: <@${guestC.id}>`;
             await interaction.editReply({ content: messageContent });
             return 0;
-            Map();
         }
     } else {
         await interaction.editReply({
