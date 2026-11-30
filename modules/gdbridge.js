@@ -1,5 +1,6 @@
 import express from "express";
 import { signalis } from "./signalis.js";
+import * as Database from "../database/database.js";
 
 export const app = express();
 export const vcFUN = new Map();
@@ -8,15 +9,23 @@ app.use(express.json());
 
 app.get(["/parameters", "/api/parameters"], (req, res) => {
     const action = req.query.action;
-    if (action === "get_code") {
-        const channelID = req.query.channel_id;
-        const data = vcFUN.get(channelID);
-        if (data) {
-            return res.json(data);
-        }
-        return res.status(404).json({ error: "data not found." });
+    switch (action) {
+        case "get_code":
+            const channelID = req.query.channel_id;
+            const data = vcFUN.get(channelID);
+            if (data) {
+                return res.json(data);
+            }
+            return res.status(404).json({ error: "data not found." });
+        case "remove_coins":
+            const userID = req.query.userID;
+            try {
+                const success = Database.removeCoin(userID, quantity);
+                res.json({ success: success });
+            } catch (err) {
+                res.status(500).json({ error: "Failed" });
+            }
     }
-    return res.status(400).json({ error: "Invalid action" });
 });
 
 export function parameters({ channelID, parameters }) {
