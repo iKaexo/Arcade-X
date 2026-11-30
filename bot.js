@@ -171,33 +171,16 @@ app.post("/api/token", async (req, res) => {
             return res.status(400).json({ error: "Falta el code" });
         }
 
-        // Usamos ://discord.com para esquivar el bloqueo de IP compartida de Render
-        const response = await fetch("https://://discord.com", {
+        const response = await fetch("https://restless-water-ff60.ikaexito.workers.dev", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/x-www-form-urlencoded",
-                "User-Agent": "DiscordBot (https://arcade-lab.site, 1.0.0)",
-            },
-            body: new URLSearchParams({
-                client_id: appID,
-                client_secret: process.env.TOKEN,
-                grant_type: "authorization_code",
-                code: code,
-                redirect_uri: "https://discordsays.com",
-            }),
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code }),
         });
 
-        const rawText = await response.text();
-        let data;
-        try {
-            data = JSON.parse(rawText);
-        } catch {
-            console.error("HTML devuelto por Discord:", response.status, rawText.slice(0, 300));
-            return res.status(502).json({ error: "Bloqueo de Cloudflare en Render", status: response.status });
-        }
+        const data = await response.json();
 
         if (!response.ok) {
-            console.error("Error OAuth2 de Discord:", data);
+            console.error("Error desde Worker:", data);
             return res.status(400).json(data);
         }
 
@@ -207,6 +190,7 @@ app.post("/api/token", async (req, res) => {
         res.status(500).json({ error: "Error interno del servidor" });
     }
 });
+
 
 const PORT = process.env.PORT || 3000;
 export const server = app.listen(PORT, "0.0.0.0", () => {
