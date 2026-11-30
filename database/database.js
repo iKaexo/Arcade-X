@@ -67,3 +67,22 @@ export async function removeCoin(ID, quantity) {
         return true;
     }
 }
+
+export async function addCoin(ID, quantity) {
+    var currentCoins = await getDBValue(ID, "coins");
+    if (!currentCoins) {
+        console.error(`User with ID ${ID} not found.`);
+        return false;
+    } else {
+        await DB.run(
+            `UPDATE users SET coins = coins + ? WHERE discord_id = ?`,
+            [quantity, ID],
+            (err) => {
+                if (err) {
+                    return console.error(err.message);
+                }
+            },
+        );
+        return true;
+    }
+}

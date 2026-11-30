@@ -22,7 +22,7 @@ export async function response(interaction, args) {
                 content: "Invalid game code.",
                 flags: MessageFlags.Ephemeral,
             });
-            return 0;
+            return;
         } else {
             var voiceChannel = await ArcadeXRoom.createArcadeXRoom(
                 interaction.guild,
@@ -45,13 +45,13 @@ export async function response(interaction, args) {
             if (guestB) messageContent += `\nGuest: <@${guestB.id}>`;
             if (guestC) messageContent += `\nGuest: <@${guestC.id}>`;
             await interaction.editReply({ content: messageContent });
-            return 0;
+            return;
         }
     } else {
         await interaction.editReply({
             content: "You already have a room!",
             flags: MessageFlags.Ephemeral,
         });
-        return 0;
+        return;
     }
 }

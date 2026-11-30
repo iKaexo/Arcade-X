@@ -8,6 +8,8 @@ import * as Database from "./database/database.js";
 
 import * as CountCoins from "./commands/responses/count-coins.js";
 import * as InsertGame from "./commands/responses/insert-game.js";
+import * as CreateCoins from "./commands/responses/create-coins.js";
+import * as DonateCoins from "./commands/responses/donate-coins.js";
 
 import express from "express";
 
@@ -80,6 +82,12 @@ client.on(Events.InteractionCreate, async (interaction) => {
                 return 0;
             case "insert-game":
                 await InsertGame.response(interaction, [vcOWN, vcTMP, vcFUN]);
+                return 0;
+            case "create-coins":
+                await CreateCoins.response(interaction, []);
+                return 0;
+            case "donate-coins": 
+                await DonateCoins.response(interaction, []);
                 return 0;
         }
     } catch (error) {
@@ -195,7 +203,7 @@ app.get(["/parameters", "/api/parameters"], (req, res) => {
             }
             try {
                 const success = Database.removeCoin(userID, quantity);
-                return res.json({ success });
+                return res.json({ success: success });
             } catch (err) {
                 console.error("Error en remove_coins:", err);
                 return res.status(500).json({ error: "Database error" });

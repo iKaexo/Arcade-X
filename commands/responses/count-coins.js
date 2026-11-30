@@ -12,4 +12,5 @@ export async function response(interaction, args) {;
         .setColor(0xeba834);
 
     await interaction.editReply({ embeds: [embed] });
+    return;
 }
