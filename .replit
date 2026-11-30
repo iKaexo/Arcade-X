@@ -1,4 +1,5 @@
 modules = ["nodejs-20"]
+run = "node bot.js"
 
 [nix]
 channel = "stable-25_05"
@@ -10,3 +11,11 @@ expertMode = true
 
 [userenv.shared]
 ID = "1573814793037553788"
+
+[deployment]
+deploymentTarget = "cloudrun"
+run = "node bot.js"
+
+[[ports]]
+localPort = 3000
+externalPort = 80
