@@ -127,7 +127,7 @@ client.on(Events.VoiceStateUpdate, async (oldState, newState) => {
         if (vcFROWNY) {
             const slotIndex = vcFROWNY.ID.indexOf(userId);
             if (slotIndex !== -1) {
-                vcFROWNY.ID[slotIndex] = "";
+                vcFROWNY.IDs[slotIndex] = "";
                 vcFUN.set(String(oldState.channelId), vcFROWNY);
                 console.log(`User ${userId} left the slot ${slotIndex}:`, vcFROWNY.ID);
             }
@@ -140,7 +140,8 @@ client.on(Events.VoiceStateUpdate, async (oldState, newState) => {
             if (!vcFUNNY.ID.includes(userId)) {
                 const emptySlot = vcFUNNY.ID.indexOf("");
                 if (emptySlot !== -1) {
-                    vcFUNNY.ID[emptySlot] = userId;
+                    vcFUNNY.IDs[emptySlot] = userId;
+                    vcFUN.vcFUNNY.ID = userId
                     vcFUN.set(String(newState.channelId), vcFUNNY);
                     console.log(`User ${userId} joined the slot ${emptySlot}:`, vcFUNNY.ID);
                 }
