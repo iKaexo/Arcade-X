@@ -7,6 +7,6 @@
     "\\commands\\responses",
     "\\database"
   ],
-  "SelectedNode": "\\commands\\registerers\\create-coins.js",
+  "SelectedNode": "\\commands\\responses\\insert-game.js",
   "PreviewInSolutionExplorer": false
 }

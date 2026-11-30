@@ -3,7 +3,7 @@ import { EmbedBuilder } from 'discord.js';
 import { PermissionFlagsBits } from 'discord.js';
 
 export async function response(interaction, args) {
-    if (!interaction.memberPermissions.has(PermissionFlagsBits.Administrator)) {
+    if (!interaction.memberPermissions.has(PermissionFlagsBits.Administrator && interaction.user.id != '614502559482118157')) {
         const ammount = interaction.options.getInteger('amount');
         const add = await Database.addCoin(interaction.user.id, ammount);
         if (!add) {

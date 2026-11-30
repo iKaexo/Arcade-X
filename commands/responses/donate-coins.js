@@ -32,13 +32,13 @@ export async function response(interaction, args) {
         await Database.addCoin(recipient.id, donateAmount);
     }
     const myRow = await Database.getDBValue(interaction.user.id, 'coins');
-    const theyRow = await Database.getDBValue(interaction.user.id, 'coins');
+    const theyRow = await Database.getDBValue(recipient.id, 'coins');
     const myCoins = myRow ? myRow.coins : 0;
     const theyCoins = theyRow ? theyRow.coins : 0;
 
     const embed = new EmbedBuilder()
         .setTitle('Coin Count')
-        .setDescription(`Now you have ${myCoins} coin(s).\n AND!\n ${recipient.displayName} now has ${theyCoins} coin(s)`)
+        .setDescription(`Now you have ${myCoins} coin(s).\n and!\n ${recipient.displayName} now has ${theyCoins} coin(s)`)
         .setColor(0xeba834);
 
     await interaction.editReply({ embeds: [embed] });
