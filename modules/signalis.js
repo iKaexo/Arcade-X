@@ -1,18 +1,23 @@
 import { WebSocketServer } from "ws";
 
 export function signalis(server) {
-    const wss = new WebSocketServer({ server, path: "/ws" });
+    // SIN path: "/ws" -> Acepta el WebSocket venga en "/", "/ws" o "/ws/"
+    const wss = new WebSocketServer({ server });
     const clients = new Map();
     let nextID = 2;
 
+    server.on("upgrade", (req) => {
+        console.log("[WS Upgrade] Ruta recibida desde proxy:", req.url);
+    });
+
     wss.on("connection", (ws) => {
         let peerID = null;
+        console.log("[WS] Cliente conectado al socket");
 
         ws.on("message", (raw) => {
             try {
                 const data = JSON.parse(raw.toString());
 
-                // 1. Primer mensaje: registro del jugador (Host o Cliente)
                 if (data.type === "join" && peerID === null) {
                     peerID = data.host === true ? 1 : nextID++;
                     clients.set(peerID, ws);
@@ -28,7 +33,6 @@ export function signalis(server) {
                     return;
                 }
 
-                // 2. Reenvío de SDP e ICE
                 if (peerID !== null && data.destiny) {
                     const destiny = Number(data.destiny);
                     if (clients.has(destiny)) {
@@ -53,6 +57,6 @@ export function signalis(server) {
         });
     });
 
-    console.log("Signalis server ready on /ws");
+    console.log("Signalis server ready");
     return wss;
 }
