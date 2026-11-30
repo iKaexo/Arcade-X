@@ -136,11 +136,11 @@ app.use(express.json());
 
 app.get(["/parameters", "/api/parameters"], (req, res) => {
     const action = req.query.action;
+    console.log(`${action}`);
     switch (action) {
         case "get_code":
             const channelID = req.query.channel_id;
             const data = vcFUN.get(channelID);
-            console.log(`${data} ${vcFUN}`);
             if (data) {
                 return res.json(data);
             }
