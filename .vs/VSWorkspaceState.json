@@ -2,8 +2,9 @@
   "ExpandedNodes": [
     "",
     "\\commands",
-    "\\commands\\responses"
+    "\\commands\\responses",
+    "\\modules"
   ],
-  "SelectedNode": "\\bot.js",
+  "SelectedNode": "\\modules\\privateVC.js",
   "PreviewInSolutionExplorer": false
 }

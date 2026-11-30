@@ -74,7 +74,7 @@ export async function createArcadeXRoom(
                 vcFUN.delete(channel.id);
                 await channel.delete("User did not join.").catch(console.error);
             }
-        }, 15_000);
+        }, 60_000);
 
         return voiceChannel;
     } catch (error) {
