@@ -12,27 +12,32 @@ export function signalis(server) {
         const peerID = host ? 1 : nextID++;
         clients.set(peerID, ws);
 
+        // 1. Enviar el ID asignado al jugador recién conectado
         ws.send(JSON.stringify({ type: "assigned_id", id: peerID }));
 
-        for (const [otherIDs, otherWs] of clients.entries()) {
-            if (otherIDs !== peerID && otroWs.readyState === 1) {
-                otherWs.send(JSON.stringify({ tipo: "peer_connected", id: peerId }));
-                ws.send(JSON.stringify({ tipo: "peer_connected", id: otroId }));
+        // 2. Avisar mutuamente a los jugadores conectados
+        for (const [otherID, otherWs] of clients.entries()) {
+            if (otherID !== peerID && otherWs.readyState === 1) {
+                otherWs.send(JSON.stringify({ type: "peer_connected", id: peerID }));
+                ws.send(JSON.stringify({ type: "peer_connected", id: otherID }));
             }
         }
 
+        // 3. Reenviar ofertas SDP y candidatos ICE al destinatario
         ws.on("message", (raw) => {
             try {
                 const data = JSON.parse(raw.toString());
-                if (data.destiny && clientes.has(data.destiny)) {
+                const destiny = Number(data.destiny);
+                if (destiny && clients.has(destiny)) {
                     data.origin = peerID;
-                    clientes.get(data.destiny).send(JSON.stringify(data));
+                    clients.get(destiny).send(JSON.stringify(data));
                 }
             } catch (e) {
-                console.error("error RTC:", e);
+                console.error("Error RTC:", e);
             }
         });
 
+        // 4. Limpiar y avisar desconexión
         ws.on("close", () => {
             clients.delete(peerID);
             for (const otherWs of clients.values()) {
@@ -43,6 +48,6 @@ export function signalis(server) {
         });
     });
 
-    console.log("Signalis server ready /ws");
+    console.log("Signalis server ready on /ws");
     return wss;
 }

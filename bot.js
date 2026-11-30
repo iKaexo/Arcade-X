@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import * as Database from "./database/database.js";
+import * as Signalis from "./modules/signalis.js";
 
 //Response modules
 
@@ -16,6 +17,7 @@ import express from "express";
 //Constants
 
 const app = express();
+const server = createServer(app)
 const appID = "1573814793037553788";
 
 const vcTMP = new Set();
@@ -251,8 +253,10 @@ app.post("/api/token", async (req, res) => {
     }
 });
 
-
 const PORT = process.env.PORT || 3000;
-export const server = app.listen(PORT, "0.0.0.0", () => {
+server.listen(PORT, "0.0.0.0", () => {
     console.log(`Express server ready on port ${PORT}`);
 });
+
+signalis.signalis(server);
+

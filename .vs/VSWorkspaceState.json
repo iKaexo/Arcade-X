@@ -1,12 +1,12 @@
 {
   "ExpandedNodes": [
     "",
-    "\\commands",
     "\\commands\\base",
     "\\commands\\registerers",
     "\\commands\\responses",
-    "\\database"
+    "\\database",
+    "\\modules"
   ],
-  "SelectedNode": "\\commands\\responses\\create-coins.js",
+  "SelectedNode": "\\bot.js",
   "PreviewInSolutionExplorer": false
 }
