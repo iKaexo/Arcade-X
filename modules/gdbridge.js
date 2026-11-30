@@ -7,21 +7,16 @@ export const vcFUN = new Map();
 app.use(express.json());
 
 app.get(["/parameters", "/api/parameters"], (req, res) => {
-    try {
-        const action = req.query.action;
-        if (action === "get_code") {
-            const channelID = req.query.channel_id;
-            const data = vcFUN.get(channelID);
-            if (data) {
-                return res.json(data);
-            }
-            return res.status(404).json({ error: "data not found." });
+    const action = req.query.action;
+    if (action === "get_code") {
+        const channelID = req.query.channel_id;
+        const data = vcFUN.get(channelID);
+        if (data) {
+            return res.json(data);
         }
-        return res.status(400).json({ error: "Invalid action" });
-    } catch (err) {
-        console.error(err);
-        return res.status(500).json({ error: err.message });
+        return res.status(404).json({ error: "data not found." });
     }
+    return res.status(400).json({ error: "Invalid action" });
 });
 
 export function parameters({ channelID, parameters }) {
