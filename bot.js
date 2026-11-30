@@ -146,7 +146,7 @@ app.get(["/parameters", "/api/parameters"], (req, res) => {
             return res.status(404).json({ error: "Channel data not found" });
         }
         case "remove_coins": {
-            const userID = String(req.query.userID);
+            const userID = String(req.query.user_id);
             const quantity = Number(req.query.quantity);
             if (!userID || Number.isNaN(quantity)) {
                 return res.status(400).json({ error: "Invalid parameters" });
