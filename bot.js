@@ -113,6 +113,7 @@ async function getFiles(dirPath) {
         console.error("Error reading directory:", err);
     }
 }
+
 client.on(Events.VoiceStateUpdate, async (oldState, newState) => {
     if (oldState.channelId === newState.channelId) return;
 
@@ -120,6 +121,7 @@ client.on(Events.VoiceStateUpdate, async (oldState, newState) => {
     const isBot = newState.member?.user?.bot || oldState.member?.user?.bot;
     if (isBot) return;
 
+    // 1. Cuando alguien SALE del canal temporal
     if (oldState.channelId && vcTMP.has(oldState.channelId)) {
         const leftChannel = oldState.channel;
 
@@ -134,32 +136,34 @@ client.on(Events.VoiceStateUpdate, async (oldState, newState) => {
             return;
         }
 
-        const vcFROWNY = vcFUN.get(String(oldState.channelId));
-        if (vcFROWNY) {
-            const slotIndex = vcFROWNY.ID.indexOf(userId);
+        const vcData = vcFUN.get(String(oldState.channelId));
+        if (vcData && Array.isArray(vcData.IDs)) {
+            const slotIndex = vcData.IDs.indexOf(userId); // Antes decía .ID
             if (slotIndex !== -1) {
-                vcFROWNY.IDs[slotIndex] = "";
-                vcFUN.set(String(oldState.channelId), vcFROWNY);
-                console.log(`User ${userId} left the slot ${slotIndex}:`, vcFROWNY.ID);
+                vcData.IDs[slotIndex] = "";
+                vcFUN.set(String(oldState.channelId), vcData);
+                console.log(`User ${userId} left slot ${slotIndex}:`, vcData.IDs);
             }
         }
     }
 
+    // 2. Cuando alguien ENTRA al canal temporal
     if (newState.channelId && vcTMP.has(newState.channelId)) {
-        const vcFUNNY = vcFUN.get(String(newState.channelId));
-        if (vcFUNNY) {
-            if (!vcFUNNY.ID.includes(userId)) {
-                const emptySlot = vcFUNNY.ID.indexOf("");
+        const vcData = vcFUN.get(String(newState.channelId));
+        if (vcData && Array.isArray(vcData.IDs)) {
+            if (!vcData.IDs.includes(userId)) { // Antes decía .ID
+                const emptySlot = vcData.IDs.indexOf(""); // Antes decía .ID
                 if (emptySlot !== -1) {
-                    vcFUNNY.IDs[emptySlot] = userId;
-                    vcFUN.vcFUNNY.ID = userId
-                    vcFUN.set(String(newState.channelId), vcFUNNY);
-                    console.log(`User ${userId} joined the slot ${emptySlot}:`, vcFUNNY.ID);
+                    vcData.IDs[emptySlot] = userId;
+                    // Se eliminó la línea errónea: vcFUN.vcFUNNY.ID = userId
+                    vcFUN.set(String(newState.channelId), vcData);
+                    console.log(`User ${userId} joined slot ${emptySlot}:`, vcData.IDs);
                 }
             }
         }
     }
 });
+
 
 
 client.on(Events.PresenceUpdate, async (oldPresence, newPresence) => {
