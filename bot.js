@@ -184,7 +184,7 @@ app.use((req, res, next) => {
     next();
 });
 
-app.get(["/parameters", "/api/parameters"], (req, res) => {
+app.get(["/parameters", "/api/parameters"], async (req, res) => {
     const action = req.query.action;
     switch (action) {
         case "get_code": {
@@ -202,8 +202,8 @@ app.get(["/parameters", "/api/parameters"], (req, res) => {
                 return res.status(400).json({ error: "Invalid parameters" });
             }
             try {
-                const success = Database.removeCoin(userID, quantity);
-                return res.json({ success: success });
+                const successDB = await Database.removeCoin(userID, quantity);
+                return res.json({ success: successDB });
             } catch (err) {
                 console.error("Error en remove_coins:", err);
                 return res.status(500).json({ error: "Database error" });
