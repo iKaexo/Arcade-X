@@ -164,6 +164,42 @@ app.get(["/parameters", "/api/parameters"], (req, res) => {
     }
 });
 
+app.use(express.json());
+
+app.post("/api/token", async (req, res) => {
+    try {
+        const { code } = req.body;
+        if (!code) {
+            return res.status(400).json({ error: "Falta el code" });
+        }
+
+        const response = await fetch("https://discord.com", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded",
+            },
+            body: new URLSearchParams({
+                client_id: "1573814793037553788",
+                client_secret: process.env.TOKEN,
+                grant_type: "authorization_code",
+                code: code,
+            }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            console.error("Error de Discord:", data);
+            return res.status(400).json(data);
+        }
+
+        res.json({ access_token: data.access_token });
+    } catch (error) {
+        console.error("Error en /api/token:", error);
+        res.status(500).json({ error: "Error interno del servidor" });
+    }
+});
+
 const PORT = process.env.PORT || 3000;
 export const server = app.listen(PORT, "0.0.0.0", () => {
     console.log(`Express server ready on port ${PORT}`);
