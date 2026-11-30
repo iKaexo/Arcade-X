@@ -124,12 +124,6 @@ client.on(Events.PresenceUpdate, async (oldPresence, newPresence) => {
         const channelId =
             activity.channelId || newPresence.member?.voice?.channelId;
         if (!channelId) return;
-
-        vcFUN.set(String(channelId), {
-            userId: newPresence.user.id,
-            channelId: String(channelId),
-            parametros: { id: newPresence.user.id },
-        });
     }
 });
 
