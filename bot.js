@@ -1,5 +1,6 @@
 ﻿import { Client, GatewayIntentBits, Events } from "discord.js";
 import fs from "node:fs/promises";
+import { createServer } from "node:http";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import * as Database from "./database/database.js";
@@ -253,10 +254,11 @@ app.post("/api/token", async (req, res) => {
     }
 });
 
+Signalis.signalis(server);
+
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, "0.0.0.0", () => {
     console.log(`Express server ready on port ${PORT}`);
 });
 
-signalis.signalis(server);
 
