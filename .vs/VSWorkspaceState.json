@@ -7,6 +7,6 @@
     "\\commands\\responses",
     "\\database"
   ],
-  "SelectedNode": "\\bot.js",
+  "SelectedNode": "\\commands\\responses\\create-coins.js",
   "PreviewInSolutionExplorer": false
 }
