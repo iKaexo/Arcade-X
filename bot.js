@@ -28,6 +28,7 @@ export const client = new Client({
         GatewayIntentBits.GuildMessages,
         GatewayIntentBits.MessageContent,
         GatewayIntentBits.GuildVoiceStates,
+        GatewayIntentBits.GuildPresences,
     ],
 });
 
@@ -111,55 +112,63 @@ client.on(Events.VoiceStateUpdate, async (oldState, newState) => {
 client.on(Events.PresenceUpdate, async (oldPresence, newPresence) => {
     if (!newPresence || !newPresence.user || newPresence.user.bot) return;
 
-    const entered = newPresence.activities.some(
-        (activity) => activity.id === appID,
+    const activity = newPresence.activities.find(
+        (act) => act.applicationId === appID || act.id === appID,
     );
 
     const already = oldPresence?.activities.some(
-        (activity) => activity.id === appID,
+        (act) => act.applicationId === appID || act.id === appID,
     );
 
-    if (entered && !already) {
-        const channel = client.channels.cache.get(entered.channel.id);
-        if (!channel) return;
+    if (activity && !already) {
+        const channelId =
+            activity.channelId || newPresence.member?.voice?.channelId;
+        if (!channelId) return;
 
-        if (activity && !bounce) {
-            vcFUN.set({
-                userId: activity.user.id,
-                channelId: activity.channel.id,
-                parametros: { id: activity.user.id },
-            });
-        }
+        vcFUN.set(String(channelId), {
+            userId: newPresence.user.id,
+            channelId: String(channelId),
+            parametros: { id: newPresence.user.id },
+        });
     }
 });
+
 app.use(express.json());
+
+app.use((req, res, next) => {
+    res.set("Cache-Control", "no-store, no-cache, must-revalidate");
+    next();
+});
 
 app.get(["/parameters", "/api/parameters"], (req, res) => {
     const action = req.query.action;
     switch (action) {
-        case "get_code":
-            const channelID = req.query.channel_id;
+        case "get_code": {
+            const channelID = String(req.query.channel_id);
             const data = vcFUN.get(channelID);
             if (data) {
                 return res.json(data);
             }
-            return res.status(404).json({ error: "Failed." });
-        case "remove_coins":
-            const userID = req.query.userID;
+            return res.status(404).json({ error: "Channel data not found" });
+        }
+        case "remove_coins": {
+            const userID = String(req.query.userID);
+            const quantity = Number(req.query.quantity);
+            if (!userID || Number.isNaN(quantity)) {
+                return res.status(400).json({ error: "Invalid parameters" });
+            }
             try {
                 const success = Database.removeCoin(userID, quantity);
-                return res.json({ success: success });
+                return res.json({ success });
             } catch (err) {
-                return res.status(404).json({ error: "Failed" });
+                console.error("Error en remove_coins:", err);
+                return res.status(500).json({ error: "Database error" });
             }
+        }
         default:
-            return res.status(404).json({ error: `${action} Not found` });
+            return res.status(400).json({ error: `${action} Not found` });
     }
 });
-
-export function parameters({ channelID, parameters }) {
-    vcFUN.set(channelID, parameters);
-}
 
 const PORT = process.env.PORT || 3000;
 export const server = app.listen(PORT, "0.0.0.0", () => {
