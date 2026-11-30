@@ -93,21 +93,53 @@ async function getFiles(dirPath) {
         console.error("Error reading directory:", err);
     }
 }
-
 client.on(Events.VoiceStateUpdate, async (oldState, newState) => {
     if (oldState.channelId === newState.channelId) return;
 
-    const leftChannel = oldState.channel;
-    const userId = oldState.id;
+    const userId = String(newState.id || oldState.id);
+    const isBot = newState.member?.user?.bot || oldState.member?.user?.bot;
+    if (isBot) return;
 
-    if (leftChannel && vcTMP.has(leftChannel.id) && vcOWN.has(userId)) {
-        vcTMP.delete(leftChannel.id);
-        vcFUN.delete(leftChannel.id);
-        vcOWN.delete(userId);
+    if (oldState.channelId && vcTMP.has(oldState.channelId)) {
+        const leftChannel = oldState.channel;
 
-        await leftChannel.delete("User went away.").catch(console.error);
+        if (vcOWN.has(userId)) {
+            vcTMP.delete(oldState.channelId);
+            vcFUN.delete(oldState.channelId);
+            vcOWN.delete(userId);
+
+            if (leftChannel) {
+                await leftChannel.delete("User went away.").catch(console.error);
+            }
+            return;
+        }
+
+        const vcFROWNY = vcFUN.get(String(oldState.channelId));
+        if (vcFROWNY) {
+            const slotIndex = vcFROWNY.ID.indexOf(userId);
+            if (slotIndex !== -1) {
+                vcFROWNY.ID[slotIndex] = "";
+                vcFUN.set(String(oldState.channelId), vcFROWNY);
+                console.log(`User ${userId} left the slot ${slotIndex}:`, vcFROWNY.ID);
+            }
+        }
+    }
+
+    if (newState.channelId && vcTMP.has(newState.channelId)) {
+        const vcFUNNY = vcFUN.get(String(newState.channelId));
+        if (vcFUNNY) {
+            if (!vcFUNNY.ID.includes(userId)) {
+                const emptySlot = vcFUNNY.ID.indexOf("");
+                if (emptySlot !== -1) {
+                    vcFUNNY.ID[emptySlot] = userId;
+                    vcFUN.set(String(newState.channelId), vcFUNNY);
+                    console.log(`User ${userId} joined the slot ${emptySlot}:`, vcFUNNY.ID);
+                }
+            }
+        }
     }
 });
+
 
 client.on(Events.PresenceUpdate, async (oldPresence, newPresence) => {
     if (!newPresence || !newPresence.user || newPresence.user.bot) return;
