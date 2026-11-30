@@ -31,7 +31,7 @@ export function parameters({ channelID, parameters }) {
 
 const PORT = process.env.PORT || 3000;
 
-export const server = app.listen(PORT, () => {
+export const server = app.listen(PORT, "0.0.0.0", () => {
     console.log(`Express server ready on port ${PORT}`);
 });
 
