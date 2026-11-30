@@ -57,24 +57,33 @@ client.once(Events.ClientReady, (readyClient) => {
     console.log(`Logged in as ${readyClient.user.tag}`);
 });
 
+client.on("error", (err) => {
+    console.error("Discord Client Error:", err.message);
+});
+
+process.on("unhandledRejection", (reason) => {
+    console.error("Unhandled Rejection:", reason);
+});
+
 client.on(Events.InteractionCreate, async (interaction) => {
     if (!interaction.isChatInputCommand()) return;
 
-    const displayName =
-        interaction.user.globalName ?? interaction.user.username;
+    try {
+        await interaction.deferReply();
 
-    Database.updateDBUser(interaction.user.displayName, interaction.user.id);
+        Database.updateDBUser(interaction.user.displayName, interaction.user.id);
 
-    await interaction.deferReply();
-
-    const { commandName } = interaction;
-    switch (commandName) {
-        case "count-coins":
-            await CountCoins.response(interaction, []);
-            return 0;
-        case "insert-game":
-            await InsertGame.response(interaction, [vcOWN, vcTMP, vcFUN]);
-            return 0;
+        const { commandName } = interaction;
+        switch (commandName) {
+            case "count-coins":
+                await CountCoins.response(interaction, []);
+                return 0;
+            case "insert-game":
+                await InsertGame.response(interaction, [vcOWN, vcTMP, vcFUN]);
+                return 0;
+        }
+    } catch (error) {
+        console.error("Unexpexcted:", error.message);
     }
 });
 
