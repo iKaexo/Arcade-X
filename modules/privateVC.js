@@ -1,6 +1,5 @@
 ﻿import { PermissionFlagsBits, ChannelType, InviteTargetType } from "discord.js";
-import { client } from "../bot.js";
-import * as Bridge from "./gdbridge.js";
+import * as Bot from "../bot.js";
 
 export async function createActivityInvite(voiceChannel) {
     const activityApplicationId = "1573814793037553788";
@@ -21,6 +20,7 @@ export async function createArcadeXRoom(
     user,
     vcOWN,
     vcTMP,
+    vcFUN,
     gameCode,
 ) {
     const userOverwrites = allowedUserIds.map((userId) => ({
@@ -61,7 +61,7 @@ export async function createArcadeXRoom(
         });
 
         setTimeout(async () => {
-            const channel = client.channels.cache.get(voiceChannel.id);
+            const channel = Bot.client.channels.cache.get(voiceChannel.id);
             if (!channel) return;
 
             const userVoiceState = guild.voiceStates.cache.get(user.id);
@@ -69,7 +69,7 @@ export async function createArcadeXRoom(
             if (!userVoiceState || userVoiceState.channelId !== channel.id) {
                 vcTMP.delete(channel.id);
                 vcOWN.delete(user.id);
-                Bridge.vcFUN.delete(channel.id);
+                vcFUN.delete(channel.id);
                 await channel.delete("User did not join.").catch(console.error);
             }
         }, 15_000);

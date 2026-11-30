@@ -11,12 +11,17 @@ import * as gdbridge from "./modules/gdbridge.js";
 import * as CountCoins from "./commands/responses/count-coins.js";
 import * as InsertGame from "./commands/responses/insert-game.js";
 
+import express from "express";
+import * as Database from "../database/database.js";
+
 //Constants
 
+const app = express();
 const appID = "1573814793037553788";
 
 const vcTMP = new Set();
 const vcOWN = new Set();
+export const vcFUN = new Map();
 
 //Init values
 
@@ -129,4 +134,36 @@ client.on(Events.PresenceUpdate, async (oldPresence, newPresence) => {
             });
         }
     }
+});
+app.use(express.json());
+
+app.get(["/parameters", "/api/parameters"], (req, res) => {
+    const action = req.query.action;
+    switch (action) {
+        case "get_code":
+            const channelID = req.query.channel_id;
+            const data = vcFUN.get(channelID);
+            console.log(`${data} ${vcFUN}`);
+            if (data) {
+                return res.json(data);
+            }
+            return res.status(500).json({ error: "Failed." });
+        case "remove_coins":
+            const userID = req.query.userID;
+            try {
+                const success = Database.removeCoin(userID, quantity);
+                res.json({ success: success });
+            } catch (err) {
+                res.status(500).json({ error: "Failed" });
+            }
+    }
+});
+
+export function parameters({ channelID, parameters }) {
+    vcFUN.set(channelID, parameters);
+}
+
+const PORT = process.env.PORT || 3000;
+export const server = app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Express server ready on port ${PORT}`);
 });
