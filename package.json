@@ -12,7 +12,7 @@
   },
   "scripts": {
     "start": "node bot.js"
-  }
+  },
   "devDependencies": {
     "@types/express": "^5.0.6"
   }
