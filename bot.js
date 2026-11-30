@@ -164,20 +164,30 @@ app.get(["/parameters", "/api/parameters"], (req, res) => {
     }
 });
 
-app.post(["/token", "/api/token"], async (req, res) => {
-    try { 
+app.post("/api/token", async (req, res) => {
+    try {
         const { code } = req.body;
         if (!code) {
             return res.status(400).json({ error: "Falta el code" });
         }
 
-        const response = await fetch("https://restless-water-ff60.ikaexito.workers.dev", {
+        const response = await fetch("https://workers.dev", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+                "Content-Type": "application/json",
+                "User-Agent": "ArcadeX-Bot/1.0",
+            },
             body: JSON.stringify({ code }),
         });
 
-        const data = await response.json();
+        const rawText = await response.text();
+        let data;
+        try {
+            data = JSON.parse(rawText);
+        } catch {
+            console.error("Respuesta HTML recibida. Status:", response.status, "Texto:", rawText.slice(0, 200));
+            return res.status(502).json({ error: "HTML recibido", status: response.status });
+        }
 
         if (!response.ok) {
             console.error("Error desde Worker:", data);
@@ -187,7 +197,7 @@ app.post(["/token", "/api/token"], async (req, res) => {
         res.json({ access_token: data.access_token });
     } catch (error) {
         console.error("Error en /api/token:", error);
-        res.status(500).json({ error: "Error interno del servidor" });
+        res.status(500).json({ error: error.message });
     }
 });
 
